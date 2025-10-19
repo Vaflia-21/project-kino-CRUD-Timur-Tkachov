@@ -1,3 +1,4 @@
+# BACKUP
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -40,6 +41,14 @@
             <label class="form-label">Rok wydania</label>
             <input id="release_year" name="release_year" type="number" class="form-control" required>
           </div>
+          <div class="mb-2">
+            <label class="form-label">Reżyser</label>
+            <input id="director" name="director" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Długość (min)</label>
+            <input id="duration_minutes" name="duration_minutes" type="number" class="form-control" required>
+          </div>
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Zapisz</button>
             <button type="button" id="cancel-btn" class="btn btn-secondary">Anuluj</button>
@@ -73,7 +82,7 @@
         <div class="list-group-item d-flex justify-content-between align-items-start">
           <div>
             <div class="fw-bold">${m.title} <small class="text-muted">(${m.release_year})</small></div>
-            <div>${m.genre} · Ocena: ${m.rating}</div>
+            <div>${m.genre} · Ocena: ${m.rating} · ${m.director} · ${m.duration_minutes}min</div>
           </div>
           <div>
             <button class="btn btn-sm btn-outline-primary me-1" onclick="editMovie(${m.id})">Edytuj</button>
@@ -98,6 +107,10 @@
       document.getElementById('genre').value = m.genre;
       document.getElementById('rating').value = m.rating;
       document.getElementById('release_year').value = m.release_year;
+      document.getElementById('director').value = m.director || '';
+      document.getElementById('duration_minutes').value = m.duration_minutes || '';
+      document.getElementById('director').value = m.director || '';
+      document.getElementById('duration_minutes').value = m.duration_minutes || '';
       window.scrollTo({top:0, behavior:'smooth'});
     }
 
@@ -117,7 +130,9 @@
         title: document.getElementById('title').value.trim(),
         genre: document.getElementById('genre').value.trim(),
         rating: parseFloat(document.getElementById('rating').value),
-        release_year: parseInt(document.getElementById('release_year').value)
+        release_year: parseInt(document.getElementById('release_year').value),
+        director: document.getElementById('director').value,
+        duration_minutes: parseInt(document.getElementById('duration_minutes').value)
       };
 
       

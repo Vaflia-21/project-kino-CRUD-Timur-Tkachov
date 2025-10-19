@@ -1,3 +1,4 @@
+# BACKUP
 # app.py
 # -------------------------------------
 # Główny plik aplikacji Flask (serwer)
@@ -7,6 +8,9 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from models import db, Movie
+
+# UWAGA: rozszerzono model Movie o pola 'director' oraz 'duration_minutes'.
+# Zmiany implementują wymaganie B: dodanie 2 nowych atrybutów do encji partnera.
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)  # pozwala frontendowi (HTML/JS) komunikować się z API
@@ -25,7 +29,7 @@ with app.app_context():
 # ------------------ Pomocnicze funkcje walidacji ----------------------
 def validate_movie_payload(data):
     """Walidacja prostych pól wejściowych. Zwraca tuple (is_valid, message)"""
-    required = ['title', 'genre', 'rating', 'release_year']
+    required = ['title', 'genre', 'rating', 'release_year', 'director', 'duration_minutes']
     for field in required:
         if field not in data:
             return False, f"Pole '{field}' jest wymagane."
@@ -33,12 +37,17 @@ def validate_movie_payload(data):
     try:
         rating = float(data['rating'])
         year = int(data['release_year'])
+        duration = int(data['duration_minutes'])
     except (ValueError, TypeError):
-        return False, "Niepoprawny typ pola 'rating' lub 'release_year'."
+        return False, "Niepoprawny typ pola 'rating', 'release_year' lub 'duration_minutes'."
     if rating < 0 or rating > 10:
         return False, "Pole 'rating' musi być w zakresie 0-10."
     if year < 1800 or year > 2100:
         return False, "Pole 'release_year' ma nieprawidłową wartość."
+    if duration <= 0 or duration > 1000:
+        return False, "Pole 'duration_minutes' ma nieprawidłową wartość."
+    if not str(data.get('director','')).strip():
+        return False, "Pole 'director' nie może być puste."
     return True, "OK"
 
 # ------------------ ROUTES ----------------------
@@ -68,7 +77,9 @@ def add_movie():
         title=data['title'],
         genre=data['genre'],
         rating=float(data['rating']),
-        release_year=int(data['release_year'])
+        release_year=int(data['release_year']),
+        director=data['director'],  # nowy atrybut: director
+        duration_minutes=int(data['duration_minutes'])  # nowy atrybut: duration_minutes
     )
     db.session.add(new_movie)
     db.session.commit()
@@ -104,6 +115,11 @@ def update_movie(id):
     # pola tekstowe (bez skomplikowanej walidacji)
     movie.title = data.get('title', movie.title)
     movie.genre = data.get('genre', movie.genre)
+    movie.rating = float(data.get('rating', movie.rating))
+    movie.release_year = int(data.get('release_year', movie.release_year))
+    # Aktualizacja nowych pól (jeśli przesłane)
+    movie.director = data.get('director', movie.director)
+    movie.duration_minutes = int(data.get('duration_minutes', movie.duration_minutes))
 
     db.session.commit()
     return jsonify(movie.to_dict()), 200

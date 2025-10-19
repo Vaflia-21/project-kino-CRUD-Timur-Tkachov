@@ -1,3 +1,4 @@
+# BACKUP
 # Project Kino CRUD — Timur Tkachov
 
 Opis projektu: 
@@ -54,3 +55,12 @@ Aplikacja przy pierwszym uruchomieniu tworzy tabelę automatycznie używając SQ
 | PUT | `/movies/<id>` | Edytuj film |
 | DELETE | `/movies/<id>` | Usuń film |
 
+
+
+## Zmiany (wymaganie B)
+Dodano 2 nowe pola do encji `Movie`:
+
+- `director` (string) — reżyser filmu. 
+- `duration_minutes` (integer) — długość filmu w minutach.
+
+Zaktualizowano model (`models.py`), migrację (`migrations/create_table_movies.sql`), API (`app.py`) oraz frontend (`static/index.html`).
